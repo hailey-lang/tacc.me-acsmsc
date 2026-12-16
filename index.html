@@ -383,6 +383,19 @@ html.hpv-on{overflow:hidden}
 .face.back h4{font-weight:900;font-size:1.3rem;line-height:1.02;margin:.5rem 0 0;letter-spacing:-.035em;text-transform:uppercase}
 .face.back p{margin:0;font-family:var(--script);font-weight:700;font-size:1.7rem;line-height:1}
 @media (hover:none){.card:hover .f{transform:none}.card.flip:hover .f{transform:rotateY(180deg)}}
+/* Live speaker cards (filled from the speaker sheet) */
+[data-spk][hidden]{display:none!important}
+.card.sp{position:relative;display:block;place-items:initial;overflow:hidden;color:inherit;text-decoration:none}
+.card.sp .face{position:absolute;inset:0}
+.card.sp img.ph{position:absolute;left:0;top:0;width:100%;height:80%;object-fit:cover;object-position:50% 22%;filter:grayscale(1) contrast(1.05);transition:filter .5s,transform .8s var(--ease)}
+.card.sp:hover img.ph,.card.sp:focus-visible img.ph{filter:none;transform:scale(1.03)}
+.card.sp .torn{height:auto;min-height:30%;padding-bottom:.8rem}
+.card.sp .torn b{font-size:.95rem;line-height:1.1}
+.card.sp .li{position:absolute;top:.7rem;right:.7rem;font-size:.55rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;background:var(--lime);color:var(--black);padding:.3rem .45rem;opacity:0;transition:opacity .3s}
+.card.sp:hover .li,.card.sp:focus-visible .li{opacity:1}
+.cards.live{background:transparent;border:0;gap:14px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.cards.live .card.sp{outline:1px solid var(--line)}
+@media(max-width:600px){.cards.live{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card.sp .torn{padding:1.1rem .45rem .55rem}.card.sp .torn b{font-size:.78rem}.card.sp .torn span{font-size:.56rem}.card.sp .torn small{font-size:.45rem}}
 
 /* Themes */
 .themes{background:var(--olive)}
@@ -871,6 +884,7 @@ html.bk-turn .bk{animation:swipeBook 1.1s cubic-bezier(.72,0,.22,1) 0.85s both}
 .pt-sia{height:42px}.pt-rebel{height:38px}.pt-dif{height:50px}
 @media (max-width:600px){.partners .wrap{flex-direction:column;gap:1rem}.pt-sia{height:36px}.pt-rebel{height:31px}.pt-dif{height:40px}}
 </style>
+<script src="/config.js"></script>
 </head>
 <body>
 
@@ -886,6 +900,7 @@ html.bk-turn .bk{animation:swipeBook 1.1s cubic-bezier(.72,0,.22,1) 0.85s both}
       <span class="with">City host <span class="dk" role="img" aria-label="dormakaba"></span></span>
     </a>
     <div class="links">
+      <a href="#speakers" data-s="speakers" data-spk hidden>Speakers</a>
       <a href="#agenda" data-s="agenda">Agenda</a>
       <a href="#venue" data-s="venue">Venue</a>
       <a href="#experience" data-s="experience">Experience</a>
@@ -898,7 +913,7 @@ html.bk-turn .bk{animation:swipeBook 1.1s cubic-bezier(.72,0,.22,1) 0.85s both}
   <div class="bar" aria-hidden="true"></div>
 </nav>
 <div class="mmenu" id="mmenu" aria-hidden="true">
-  <a href="#agenda">Agenda</a><a href="#venue">Venue</a><a href="#experience">Experience</a><a href="#faq">FAQ</a>
+  <a href="#speakers" data-spk hidden>Speakers</a><a href="#agenda">Agenda</a><a href="#venue">Venue</a><a href="#experience">Experience</a><a href="#faq">FAQ</a>
   <a class="btn" data-cta href="#join">Register</a>
 </div>
 
@@ -1004,7 +1019,7 @@ html.bk-turn .bk{animation:swipeBook 1.1s cubic-bezier(.72,0,.22,1) 0.85s both}
   </div>
 </section>
 
-<!-- SPEAKERS: hidden until speakers are confirmed. To bring it back: remove the "hidden" attribute below and re-add the Speakers links (menu, footer, header strip). -->
+<!-- SPEAKERS: filled automatically from the speaker sheet. Hidden until at least one speaker is published. -->
 <section class="spk pad fx" id="speakers" data-ghost="SPEAKERS" style="--gx:92%;--gy:30%;--gx2:5%;--gy2:85%" hidden>
   <div class="wrap">
     <p class="eyebrow">Speakers</p>
@@ -1157,7 +1172,7 @@ html.bk-turn .bk{animation:swipeBook 1.1s cubic-bezier(.72,0,.22,1) 0.85s both}
         <div class="fhost"><div><b>City host</b></div><span class="dk" role="img" aria-label="dormakaba"></span></div>
       </div>
       <div><h6>Navigate</h6><ul>
-        <li><a href="#agenda">Agenda</a></li><li><a href="#venue">Venue</a></li><li><a href="#experience">Experience</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+        <li data-spk hidden><a href="#speakers">Speakers</a></li><li><a href="#agenda">Agenda</a></li><li><a href="#venue">Venue</a></li><li><a href="#experience">Experience</a></li><li><a href="#faq">FAQ</a></li></ul></div>
       <div><h6>Host</h6><ul>
         <li><a href="mailto:lee@leeodess.com">Lee Odess</a></li><li><a href="mailto:hilary@leeodess.com">Hilary Gallagher</a></li></ul></div>
     </div>
@@ -1185,10 +1200,37 @@ html.bk-turn .bk{animation:swipeBook 1.1s cubic-bezier(.72,0,.22,1) 0.85s both}
   var clamp=function(v,a,b){return Math.min(b,Math.max(a,v))};
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var N=16; /* placeholder card count (speakers hidden) */
-  $('#cards').innerHTML=Array.apply(null,Array(N)).map(function(){
-    return '<div class="card"><div class="wm">ACS<span class="n27c" role="img" aria-label="27"></span></div></div>';
-  }).join('');
+  /* Speakers: filled live from the speaker sheet. The section and its menu links
+     stay hidden until at least one speaker is published. The speaker web app
+     URL is set once in /config.js. */
+  var SPEAKER_FEED=(window.ACS_SPEAKER_API||'').trim();
+  (function(){
+    if(!/^https:\/\//.test(SPEAKER_FEED)||!window.fetch) return;
+    var sec=$('#speakers'), box=$('#cards');
+    function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+    function card(p){
+      var safe=/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\//i.test(p.linkedin||'');
+      var c=el(safe?'a':'div','card sp');
+      if(safe){c.href=p.linkedin;c.target='_blank';c.rel='noopener noreferrer';c.setAttribute('aria-label',p.name+' on LinkedIn')}
+      var face=el('div','face front');
+      var showSil=function(){var ns='http://www.w3.org/2000/svg',sv=document.createElementNS(ns,'svg');sv.setAttribute('class','sil');sv.setAttribute('viewBox','0 0 100 120');sv.setAttribute('aria-hidden','true');var u=document.createElementNS(ns,'use');u.setAttribute('href','#sil');sv.appendChild(u);face.insertBefore(sv,face.firstChild)};
+      if(/^https:\/\//.test(p.photo||'')){
+        var im=el('img','ph');im.alt=p.name;im.loading='lazy';im.decoding='async';im.referrerPolicy='no-referrer';
+        im.onerror=function(){im.remove();showSil()};im.src=p.photo;face.appendChild(im);
+      } else showSil();
+      var t=el('div','torn');t.appendChild(el('small','',p.company||''));t.appendChild(el('b','',p.name||''));t.appendChild(el('span','',p.title||''));
+      face.appendChild(t);
+      if(safe)face.appendChild(el('span','li','LinkedIn'));
+      c.appendChild(face);return c;
+    }
+    var ctl=window.AbortController?new AbortController():null; if(ctl)setTimeout(function(){ctl.abort()},12000);
+    fetch(SPEAKER_FEED+'?action=speakers',ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(d){
+      var list=(d&&d.ok&&d.speakers)||[]; if(!list.length) return;
+      box.innerHTML=''; box.classList.add('live'); list.forEach(function(p){box.appendChild(card(p))});
+      sec.hidden=false; $$('[data-spk]').forEach(function(a){a.hidden=false});
+      window.dispatchEvent(new Event('resize'));
+    }).catch(function(){});
+  })();
 
   var F=[
    ['Where and when does it take place?','Friday, February 12, 2027 at House of Communication in Munich, 9:00 to 4:00, with a welcome reception on the evening of Thursday, February 11. Both fall in the same week as the Munich Security Conference.'],
@@ -1352,20 +1394,21 @@ html.bk-turn .bk{animation:swipeBook 1.1s cubic-bezier(.72,0,.22,1) 0.85s both}
 
   /* Now / Up next */
   (function(){
-    var ids=['#hero','#munich','#venue','#themes','#agenda','#voices','#experience','#faq','#join'];
-    var names=['Welcome','Why Munich','Venue','Themes','Agenda','Voices','Experience','FAQ','Join us'];
+    var ids=['#hero','#munich','#speakers','#venue','#themes','#agenda','#voices','#experience','#faq','#join'];
+    var names=['Welcome','Why Munich','Speakers','Venue','Themes','Agenda','Voices','Experience','FAQ','Join us'];
     var els=ids.map(function(i){return $(i)}), now=$('#subNow'), nn=$('#subNn'), nx=$('#subNext'), cur=-1;
     function swap(el,txt){
       if(reduce){el.textContent=txt;return}
       el.classList.add('sw'); setTimeout(function(){el.textContent=txt;el.classList.remove('sw')},170);
     }
     function upd(){
-      var vh=window.innerHeight, idx=0;
-      els.forEach(function(el,i){ if(el.getBoundingClientRect().top<=vh*.45) idx=i });
-      if(idx===cur) return; cur=idx;
-      var last=idx>=ids.length-1;
-      swap(now,names[idx]); swap(nn,last?'Back to top':names[idx+1]);
-      nx.setAttribute('href',last?'#top':ids[idx+1]);
+      var vh=window.innerHeight, vis=[], idx=0;
+      els.forEach(function(el,i){ if(el&&!el.hidden) vis.push(i) });
+      vis.forEach(function(i,k){ if(els[i].getBoundingClientRect().top<=vh*.45) idx=k });
+      var key=vis.join()+':'+idx; if(key===cur) return; cur=key;
+      var last=idx>=vis.length-1, i0=vis[idx], i1=vis[idx+1];
+      swap(now,names[i0]); swap(nn,last?'Back to top':names[i1]);
+      nx.setAttribute('href',last?'#top':ids[i1]);
     }
     window.addEventListener('scroll',upd,{passive:true}); window.addEventListener('resize',upd); upd();
   })();
